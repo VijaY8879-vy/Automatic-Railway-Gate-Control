@@ -1,0 +1,29 @@
+#include <Servo.h>
+
+Servo gate;       // Servo motor to control the gate
+int irSensor = 7; // IR sensor pin
+int buzzer = 8;   // Optional buzzer for alarm
+int sensorState;
+
+void setup() {
+  gate.attach(9);       // Servo connected to pin 9
+  pinMode(irSensor, INPUT);
+  pinMode(buzzer, OUTPUT);
+  gate.write(0);        // Gate initially closed
+  Serial.begin(9600);
+}
+
+void loop() {
+  sensorState = digitalRead(irSensor);
+
+  if (sensorState == HIGH) {   // Train detected
+    Serial.println("Train Approaching - Gate Opening");
+    digitalWrite(buzzer, HIGH);
+    gate.write(90);            // Open the gate
+    delay(5000);               // Keep gate open for train to pass
+    digitalWrite(buzzer, LOW);
+    Serial.println("Train Passed - Gate Closing");
+    gate.write(0);             // Close the gate
+    delay(2000);
+  }
+}
